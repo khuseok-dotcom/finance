@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Мої фінанси</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5b5bf5">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eceef5;--card:#fff;--card2:#f4f5fa;--ink:#161a2b;--mute:#6c7391;--line:#e2e5f0;--acc:#5b5bf5;--acc2:#9b5cf6;--on:#fff;--g:#14a36b;--r:#e5484d;--a:#f5a524;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root.dk{color-scheme:dark;--bg:#0b0d17;--card:#141829;--card2:#1b2036;--ink:#eef0fa;--mute:#8a91b0;--line:#252b45;--acc:#7c7cff;--acc2:#a78bfa;--on:#0b0d17;--g:#34d399;--r:#ff6b70;--a:#fbbf24}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums;background:radial-gradient(560px 280px at 85% -60px,color-mix(in srgb,var(--acc) 26%,transparent),transparent),var(--bg);background-repeat:no-repeat}
+main{max-width:560px;margin:0 auto;padding:6px 14px 40px}
+header{display:flex;align-items:center;gap:10px;padding:10px 0 16px}
+h1{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.03em}h3{margin:0 0 8px;font-size:1rem;letter-spacing:-.01em}
+.ic{width:42px;height:42px;border-radius:14px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(20,24,50,.08)}
+.ic.r{margin-left:auto}
+.ic svg,.chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.view{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;aspect-ratio:1;border-radius:24px;border:0;background:color-mix(in srgb,var(--t) 13%,var(--card));color:var(--ink);font:inherit;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;cursor:pointer;text-align:left}
+.tile b{font-size:.92rem;font-weight:800;letter-spacing:-.01em}
+.chip{width:38px;height:38px;border-radius:13px;background:var(--t);color:#fff;display:grid;place-items:center}
+.bd{position:absolute;top:10px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--r);color:#fff;font:800 12px/22px Manrope,sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 3px var(--card)}
+.bd.dot{min-width:12px;width:12px;height:12px;padding:0;top:12px;right:12px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(20,24,50,.06)}
+.heroc{border-radius:28px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.heroc small{color:rgba(255,255,255,.8)}.big{font-size:clamp(2.3rem,11vw,3.2rem);font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:4px 0 14px}
+.pill{display:inline-block;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;margin-right:6px}
+.big2{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.two>*,.row>*{min-width:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item{padding:11px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
+small,.mute{color:var(--mute)}small{display:block}
+.neg{color:var(--r)}.in{color:var(--g);font-weight:700}.out{font-weight:700}
+label{display:block;font-size:.8rem;color:var(--mute);margin:8px 0 4px;font-weight:600}
+input,select{width:100%;min-width:0;max-width:100%;font:inherit;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:14px;padding:11px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{width:100%;margin-top:12px;font:inherit;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:13px;cursor:pointer}
+.btn.warn{background:var(--r)}
+.mini{font:inherit;font-size:.8rem;font-weight:700;background:var(--card2);color:var(--ink);border:0;border-radius:11px;padding:6px 11px;cursor:pointer}
+.mini.p{background:var(--acc);color:#fff}
+details summary{cursor:pointer;font-weight:700}
+.bar{height:7px;background:var(--card2);border-radius:5px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g);border-radius:5px}.bar i.w{background:var(--a)}.bar i.b{background:var(--r)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:64px}.spark i{flex:1;background:var(--acc);border-radius:4px;opacity:.4}.spark i:last-child{opacity:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wd{font-size:.75rem;color:var(--mute);font-weight:600}
+.day{aspect-ratio:1;border-radius:14px;border:0;background:var(--card2);color:var(--ink);font:inherit;font-size:.9rem;font-weight:600;padding:2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.day.now{box-shadow:inset 0 0 0 2px var(--acc)}.day.sel{background:var(--acc);color:#fff}
+.day span{display:flex;gap:2px;height:5px}.day u{width:5px;height:5px;border-radius:50%;background:var(--g)}.day u.r{background:var(--r)}.day u.a{background:var(--a)}
+.day.sel u{box-shadow:0 0 0 1px #fff}
+.paper{background:#fff;color:#1b2430;overflow-x:auto}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;background:var(--card2);border-radius:16px;padding:4px}
+.seg button{font:inherit;font-weight:700;padding:9px;border-radius:12px;border:0;background:none;color:var(--mute);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(20,24,50,.15)}
+html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}button,select,input{touch-action:manipulation}
+.ic{width:46px;height:46px}.mini{min-height:40px;padding:8px 14px}.btn{min-height:52px;font-size:1rem}input,select{min-height:48px}
+.day{min-height:44px;border-radius:12px}.item>.row{flex-wrap:wrap}.paper>div{min-width:640px}
+@media (max-width:420px){h1{font-size:1.45rem}.big{font-size:2.3rem}.grid{gap:3px}.tile b{font-size:.85rem}}
+html,body{max-width:100%;overflow-x:hidden}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;min-height:48px;display:block}
+.big,.big2,b{overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--on);padding:11px 18px;border-radius:14px;font-weight:700;z-index:9}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" hidden></div>
+<script>
+const K='vytraty.v2',$=id=>document.getElementById(id);
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ymd(new Date()),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=s=>s.split('-').reverse().join('.'),dim=(y,m)=>new Date(y,m+1,0).getDate();
+const num=id=>parseFloat(String($(id).value).replace(',','.'))||0,val=id=>$(id).value;
+const TL={cash:'Готівка',card:'Картка',credit:'Кредитна картка'};
+const KN={week:'Тижневий',biweek:'Двотижневий',month:'Місячний',quarter:'Квартальний',half:'Піврічний',year:'Річний',custom:'За вибрані дні'};
+const P=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+const IC={loan:P('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),sav:P('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),sum:P('<path d="M5 20V11M12 20V4M19 20v-6"/>'),acc:P('<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/>'),plan:P('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'),ops:P('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),cal:P('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),rep:P('<path d="M7 3h8l4 4v14H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),gear:P('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),back:P('<path d="M15 5l-7 7 7 7"/>')};
+let S=null;
+try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){}
+if(!S){S={cur:'zł',since:today(),theme:'auto',email:'',cats:{out:['Їжа','Транспорт','Житло','Здоров’я','Розваги','Одяг','Кредити','Інше'],in:['Зарплата','Підробіток','Інше']},accs:[{id:'a1',name:'Основний',type:'card',start:0}],tx:[],plan:{},loans:[],pl:[],paid:[],pd:{},reps:[]};
+ try{const o=JSON.parse(localStorage.getItem('vytraty.v1')||'null');if(o){S.cur=o.cur||S.cur;S.accs[0].start=o.start||0;S.plan=o.plan||{};
+  S.tx=(o.tx||[]).map(t=>({id:t.id,d:t.date,t:t.type,a:'a1',amt:t.amt,cat:t.cat,note:t.note||'',loan:t.loan}));
+  S.loans=(o.loans||[]).map(l=>({id:l.id,name:l.name,left:l.left,pay:l.pay,day:0}))}}catch(e){}}
+function norm(){S.pd=S.pd||{};S.paid=S.paid||[];S.sav=S.sav||[];S.plans=S.plans||{};if(S.plan&&Object.keys(S.plan).length&&!Object.keys(S.plans).length)S.plans[today().slice(0,7)]={inc:0,lim:S.plan};S.plan={}}
+norm();
+let DB=null,sT=null;
+const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(sT);sT=setTimeout(push,800)};
+async function push(){if(!DB)return;try{await DB.set(JSON.parse(JSON.stringify(S)))}catch(e){}}
+async function sync(){try{if(!window.claude)return;const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+ DB=db.doc('data/users/'+id+'/state');const sn=await DB.get();
+ if(sn.exists){const d=JSON.parse(JSON.stringify(sn.data()));
+  if((d.ts||0)>(S.ts||0)){S=d;norm();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}theme();render()}
+  else if((S.ts||0)>(d.ts||0))push()}
+ else if(S.ts)push()}catch(e){}}
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const theme=()=>document.documentElement.classList.toggle('dk',S.theme==='dark'||(S.theme==='auto'&&mq.matches));
+try{mq.addEventListener('change',theme)}catch(e){}
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,2600)};
+const f=n=>(Math.round(n*100)/100).toLocaleString('uk-UA',{maximumFractionDigits:2})+' '+S.cur;
+
+const A=id=>S.accs.find(a=>a.id===id)||S.accs[0];
+const bal=a=>S.tx.filter(t=>t.a===a.id).reduce((s,t)=>s+(t.t==='in'?t.amt:-t.amt),a.start||0);
+const cash=()=>S.accs.filter(a=>a.type!=='credit'),total=()=>cash().reduce((s,a)=>s+bal(a),0);
+const R=l=>{if(!l.acc)return l;const a=S.accs.find(x=>x.id===l.acc),left=a?Math.max(0,-bal(a)):0;return {...l,name:a?a.name:l.name,left,pay:l.n>0?Math.ceil(left/l.n*100)/100:0}};
+const loans=()=>S.loans.map(R),debt=()=>loans().reduce((s,l)=>s+l.left,0);
+const monthly=()=>loans().filter(l=>l.left>0).reduce((s,l)=>s+l.pay,0);
+const need=()=>loans().filter(l=>l.acc&&(!l.day||!l.n)).length;
+const sumT=(t,a,b,c)=>S.tx.filter(x=>x.t===t&&!x.tr&&x.d>=a&&x.d<=b&&(!c||x.cat===c)).reduce((s,x)=>s+x.amt,0);
+
+function plannedOn(ds){const items=S.pl.filter(x=>x.d===ds).map(x=>({...x,key:x.id}));
+ const y=+ds.slice(0,4),m=+ds.slice(5,7)-1,d=+ds.slice(8),c=cash()[0];
+ loans().forEach(l=>{if(l.day>0&&ds>=(l.from||S.since)&&Math.min(l.day,dim(y,m))===d){const k=l.id+':'+ds.slice(0,7),paid=S.paid.includes(k),i=S.pd[k]||{};
+  if(paid)items.push({key:k,virt:1,done:1,t:'out',amt:i.amt||l.pay,cat:'Кредити',note:l.name,loan:l.id,d:ds,cd:i.cd||ds,ca:i.a});
+  else if(l.left>0&&l.pay>0)items.push({key:k,virt:1,t:'out',amt:Math.min(l.pay,l.left),cat:'Кредити',note:l.name,loan:l.id,a:c?c.id:'',d:ds})}});
+ return items}
+
+let view='home',prev='home',sel=today(),cm=today().slice(0,7),openRep=null,otype='out';
+function go(v){view=v;render();scrollTo(0,0)}
+function render(){
+ const T={home:'Мої фінанси',sum:'Зведення',acc:'Рахунки',loan:'Кредити',sav:'Заощадження',plan:'План',ops:'Операції',cal:'Календар',rep:'Рапорти',set:'Налаштування'};
+ const body=({home:vHome,sum:vSum,acc:vAcc,loan:vLoans,sav:vSav,plan:vPlan,ops:vOps,cal:vCal,rep:vRep,set:vSet})[view]();
+ $('app').innerHTML=`<header>${view==='home'?'':`<button class="ic" aria-label="Назад" onclick="go('${view==='set'?prev:'home'}')">${IC.back}</button>`}<h1>${T[view]}</h1>${view==='set'?'':`<button class="ic r" aria-label="Налаштування" onclick="prev=view;go('set')">${IC.gear}</button>`}</header><div class="view">${body}</div>`}
+
+const ring=(p,sz=84)=>`<svg viewBox="0 0 80 80" style="width:${sz}px;height:${sz}px;flex:none"><circle cx="40" cy="40" r="30" style="fill:none;stroke:var(--card2);stroke-width:9"/><circle cx="40" cy="40" r="30" transform="rotate(-90 40 40)" style="fill:none;stroke:${p>=100?'var(--r)':p>=80?'var(--a)':'var(--g)'};stroke-width:9;stroke-linecap:round" stroke-dasharray="${Math.min(p,100)*1.885} 188.5"/><text x="40" y="45" text-anchor="middle" style="font-size:16px;font-weight:800;fill:var(--ink);stroke:none">${p}%</text></svg>`;
+let pmv=today().slice(0,7);
+const pm=m=>S.plans[m]||{inc:0,lim:{}};
+function mInfo(){const m=today().slice(0,7),a0=m+'-01',a1=m+'-31',P=pm(m),ks=S.cats.out.filter(c=>P.lim[c]>0),tot=ks.reduce((s,c)=>s+P.lim[c],0),sp=ks.reduce((s,c)=>s+sumT('out',a0,a1,c),0);return {a0,a1,tot,sp,p:tot?Math.round(sp/tot*100):0}}
+
+function vHome(){const n=need(),u=S.reps.filter(r=>!r.read).length;
+ const T=[['sum','Зведення','#5b5bf5',''],['acc','Рахунки','#0ea5a4',''],['loan','Кредити','#f97316',n?`<i class="bd">${n>1?n:'!'}</i>`:''],['sav','Заощадження','#10b981',''],['plan','План','#f59e0b',''],['ops','Операції','#f43f5e',''],['cal','Календар','#8b5cf6',''],['rep','Рапорти','#0ea5e9',u?'<i class="bd dot"></i>':'']];
+ const up=[];for(let i=0;i<14&&up.length<4;i++){const d=new Date();d.setDate(d.getDate()+i);const ds=ymd(d);plannedOn(ds).filter(x=>!x.done).forEach(x=>up.push({...x,ds}))}
+ return `<div class="tiles">${T.map(([v,l,c,b])=>`<button class="tile" style="--t:${c}" onclick="go('${v}')">${b}<span class="chip">${IC[v]}</span><b>${l}</b></button>`).join('')}</div>
+ <div class="card"><h3>Найближчі платежі</h3>${up.slice(0,4).map(x=>`<div class="item row" onclick="sel='${x.ds}';cm='${x.ds.slice(0,7)}';go('cal')" style="cursor:pointer"><div>${esc(x.cat)}${x.note?' · '+esc(x.note):''}<small>${fd(x.ds)}</small></div><span class="${x.t==='in'?'in':'out'}">${x.t==='in'?'+':'−'}${f(x.amt)}</span></div>`).join('')||'<div class="mute">Нічого не заплановано на 2 тижні.</div>'}</div>`}
+
+function vSum(){const m=mInfo(),inc=sumT('in',m.a0,m.a1),out=sumT('out',m.a0,m.a1),b=total();
+ const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);const k=ymd(d);return sumT('out',k,k)}),mx=Math.max(...days,1);
+ return `<div class="heroc"><small>Загальний баланс</small><div class="big">${f(b)}</div><span class="pill">Доходи ${f(inc)}</span><span class="pill">Витрати ${f(out)}</span></div>
+ <div class="two"><div class="card"><small>Залишок за кредитами</small><div class="big2">${f(debt())}</div></div><div class="card"><small>Платежі на місяць</small><div class="big2">${f(monthly())}</div></div></div>
+ <div class="card row"><div><small>Залишок плану</small><div class="big2 ${m.tot-m.sp<0?'neg':''}">${m.tot?f(m.tot-m.sp):'—'}</div><small>${m.tot?'Витрачено '+f(m.sp)+' із '+f(m.tot):'Ліміти не задано'}</small></div>${m.tot?ring(m.p):''}</div>
+ <div class="card"><small>Заощадження</small><div class="big2">${f(S.sav.reduce((s,g)=>s+g.saved,0))}</div></div><div class="card"><h3>Витрати за 14 днів</h3><div class="spark">${days.map(v=>`<i style="height:${Math.max(5,v/mx*100)}%"></i>`).join('')}</div></div>`}
+
+function vAcc(){
+ const accs=S.accs.map(a=>{const b=bal(a),cr=a.type==='credit';return `<div class="item row"><div><b>${esc(a.name)}</b><small>${TL[a.type]}</small></div><div style="text-align:right"><b class="${!cr&&b<0?'neg':''}">${cr?'борг '+f(Math.max(0,-b)):f(b)}</b>${S.tx.some(t=>t.a===a.id)||S.accs.length<2?'':`<br><button class="mini" onclick="delAcc('${a.id}')">Видалити</button>`}</div></div>`}).join('');
+ return `<div class="card"><h3>Рахунки</h3>${accs}<details style="margin-top:10px"><summary>Додати рахунок</summary>
+  <label for="an">Назва</label><input id="an"><label for="at">Тип</label><select id="at"><option value="card">Картка</option><option value="cash">Готівка</option><option value="credit">Кредитна картка</option></select>
+  <label for="as">Початковий залишок (для кредитної — поточний борг)</label><input id="as" inputmode="decimal" value="0"><button class="btn" onclick="addAcc()">Додати рахунок</button></details></div>`}
+function addAcc(){const name=val('an').trim();if(!name){toast('Вкажіть назву');return}const id=uid(),t=val('at'),s=num('as');
+ S.accs.push({id,name,type:t,start:t==='credit'?-Math.abs(s):s});if(t==='credit')S.loans.push({id:uid(),acc:id,name,day:0,n:0,from:today()});save();render();if(t==='credit')toast('Вкажіть дні й кількість платежів у розділі «Кредити»')}
+function delAcc(id){S.accs=S.accs.filter(a=>a.id!==id);S.loans=S.loans.filter(l=>l.acc!==id);save();render()}
+function saveLoan(id){const l=S.loans.find(x=>x.id===id),g=k=>{const e=$(k+'_'+id);return e?parseFloat(String(e.value).replace(',','.'))||0:null};
+ l.day=Math.max(0,Math.min(31,Math.round(g('ld')||0)));
+ if(l.acc){l.n=Math.max(0,Math.round(g('ln')||0))}else{const nm=$('le_'+id).value.trim();if(nm)l.name=nm;const left=g('ll'),pay=g('lp'),t=g('lt');l.left=left;if(pay>0)l.pay=pay;l.total=Math.max(t||0,l.left)}
+ l.from=l.from||today();save();render();toast('Збережено')}
+function addLoan(){const name=val('lnm').trim(),left=num('llf'),pay=num('lpy');if(!name||left<=0||pay<=0){toast('Вкажіть назву, залишок і внесок');return}
+ S.loans.push({id:uid(),name,left,total:Math.max(num('llt'),left),pay,from:today(),day:Math.max(0,Math.min(31,Math.round(num('ldy'))))});save();render()}
+function delLoan(id){if(confirm('Видалити кредит?')){S.loans=S.loans.filter(l=>l.id!==id);save();render()}}
+
+function nextPay(l){if(!l.day)return '';const t=new Date();t.setHours(0,0,0,0);let d=new Date(t.getFullYear(),t.getMonth(),Math.min(l.day,dim(t.getFullYear(),t.getMonth())));if(d<t){d=new Date(t.getFullYear(),t.getMonth()+1,1);d=new Date(d.getFullYear(),d.getMonth(),Math.min(l.day,dim(d.getFullYear(),d.getMonth())))}return fd(ymd(d))}
+function vLoans(){const ls=loans();
+ return `<div class="heroc"><small>Залишок за кредитами</small><div class="big">${f(debt())}</div><span class="pill">Платежі на місяць ${f(monthly())}</span><span class="pill">Активних ${ls.filter(l=>l.left>0).length}</span></div>
+ ${ls.map(l=>{const tot=Math.max(l.total||l.left,l.left),p=l.acc?0:Math.round((1-l.left/tot)*100),m=l.acc?l.n:(l.pay>0?Math.ceil(l.left/l.pay):0),miss=l.acc&&(!l.day||!l.n);
+  return `<div class="card"><div class="row"><h3 style="margin:0">${esc(l.name)}</h3><b>${f(l.left)}</b></div>
+  <small>${l.acc?'Кредитна картка':'Кредит'}${l.pay?' · внесок '+f(l.pay):''}${l.day?' · щомісяця '+l.day+'-го':''}</small>
+  ${l.acc?'':`<div class="bar"><i style="width:${p}%"></i></div><small style="margin-top:6px">Сплачено ${p}% із ${f(tot)}</small>`}
+  <div class="two" style="margin-top:10px"><div><small>Платежів залишилось</small><b>${m||'—'}</b></div><div><small>Наступний платіж</small><b>${nextPay(l)||'не задано'}</b></div></div>
+  ${miss?'<small class="neg" style="margin-top:8px">Вкажіть день платежу й кількість платежів нижче</small>':''}
+  <details style="margin-top:10px" ${miss?'open':''}><summary>Редагувати</summary>
+  ${l.acc?`<div class="two"><div><label for="ld_${l.id}">День платежу</label><input id="ld_${l.id}" inputmode="numeric" value="${l.day||''}"></div><div><label for="ln_${l.id}">Кількість платежів</label><input id="ln_${l.id}" inputmode="numeric" value="${l.n||''}"></div></div>`
+  :`<label for="le_${l.id}">Назва</label><input id="le_${l.id}" value="${esc(l.name)}"><div class="two"><div><label for="ll_${l.id}">Залишок боргу</label><input id="ll_${l.id}" inputmode="decimal" value="${l.left}"></div><div><label for="lp_${l.id}">Щомісячний внесок</label><input id="lp_${l.id}" inputmode="decimal" value="${l.pay}"></div></div><div class="two"><div><label for="lt_${l.id}">Початкова сума</label><input id="lt_${l.id}" inputmode="decimal" value="${tot}"></div><div><label for="ld_${l.id}">День платежу</label><input id="ld_${l.id}" inputmode="numeric" value="${l.day||''}"></div></div>`}
+  <button class="btn ${miss?'warn':''}" onclick="saveLoan('${l.id}')">${miss?'Вписати дані платежів':'Зберегти'}</button>${l.acc?'':`<button class="btn" style="background:var(--card2);color:var(--r)" onclick="delLoan('${l.id}')">Видалити кредит</button>`}</details></div>`}).join('')||'<div class="card mute">Кредитів ще немає.</div>'}
+ <div class="card"><details><summary>Додати кредит</summary>
+  <label for="lnm">Назва</label><input id="lnm"><div class="two"><div><label for="llf">Залишок боргу</label><input id="llf" inputmode="decimal"></div><div><label for="lpy">Щомісячний внесок</label><input id="lpy" inputmode="decimal"></div></div>
+  <label for="llt">Початкова сума (необов’язково)</label><input id="llt" inputmode="decimal"><label for="ldy">День платежу (1–31)</label><input id="ldy" inputmode="numeric"><button class="btn" onclick="addLoan()">Додати кредит</button></details></div>
+ <div class="card"><small>Кредитні картки додаються в «Рахунки» й одразу з’являються тут. Платежі підтверджуються в календарі, борг зменшується автоматично.</small></div>`}
+function vSav(){const tot=S.sav.reduce((s,g)=>s+g.saved,0);
+ return `<div class="heroc"><small>Усього заощаджено</small><div class="big" style="margin-bottom:0">${f(tot)}</div></div>
+ ${S.sav.map(g=>{const p=g.target>0?Math.min(100,Math.round(g.saved/g.target*100)):0;return `<div class="card"><div class="row"><h3 style="margin:0">${esc(g.name)}</h3><b>${f(g.saved)}</b></div>
+  ${g.target>0?`<div class="bar"><i style="width:${p}%"></i></div><small style="margin-top:6px">${p}% від цілі ${f(g.target)}</small>`:''}
+  <div class="two"><div><label for="sa_${g.id}">Сума</label><input id="sa_${g.id}" inputmode="decimal" placeholder="0"></div><div><label for="sk_${g.id}">Рахунок</label><select id="sk_${g.id}">${cash().map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div></div>
+  <div class="two"><button class="btn" onclick="savMove('${g.id}',1)">Поповнити</button><button class="btn" style="background:var(--card2);color:var(--ink)" onclick="savMove('${g.id}',-1)">Зняти</button></div>
+  <button class="mini" style="margin-top:10px" onclick="savDel('${g.id}')">Видалити ціль</button></div>`}).join('')}
+ <div class="card"><h3>Нова ціль</h3><label for="gn">Назва</label><input id="gn" placeholder="Наприклад, відпустка"><label for="gt">Сума цілі (необов’язково)</label><input id="gt" inputmode="decimal"><button class="btn" onclick="savAdd()">Додати</button></div>`}
+function savAdd(){const name=val('gn').trim();if(!name){toast('Вкажіть назву');return}S.sav.push({id:uid(),name,target:num('gt'),saved:0});save();render()}
+function savMove(id,k){const g=S.sav.find(x=>x.id===id),amt=num('sa_'+id);if(amt<=0){toast('Введіть суму');return}if(k<0&&amt>g.saved){toast('У цілі немає стільки коштів');return}
+ S.tx.push({id:uid(),d:today(),t:k>0?'out':'in',a:val('sk_'+id),amt,cat:'Заощадження',note:g.name,tr:1,sv:id});g.saved+=k*amt;save();render();toast(k>0?'Поповнено':'Знято')}
+function savDel(id){const g=S.sav.find(x=>x.id===id);if(g.saved>0){toast('Спочатку зніміть кошти');return}S.sav=S.sav.filter(x=>x.id!==id);save();render()}
+function vPlan(){const m=pmv,P=pm(m),a0=m+'-01',a1=m+'-31',ks=S.cats.out,tot=ks.reduce((s,c)=>s+(P.lim[c]||0),0),sp=ks.filter(c=>P.lim[c]>0).reduce((s,c)=>s+sumT('out',a0,a1,c),0),rest=(P.inc||0)-tot,got=sumT('in',a0,a1),p=tot?Math.round(sp/tot*100):0;
+ return `<div class="card"><div class="row"><button class="mini" onclick="pmShift(-1)">‹</button><input id="pmon" type="month" value="${m}" onchange="pmSet(this.value)" style="flex:1;text-align:center;font-weight:700"><button class="mini" onclick="pmShift(1)">›</button></div>
+ ${S.plans[m]?'':`<small style="margin-top:8px">Для цього місяця плану ще немає.</small><button class="btn" style="background:var(--card2);color:var(--ink)" onclick="pmCopy()">Скопіювати з попереднього місяця</button>`}</div>
+ <div class="card"><label for="pinc">Очікуваний прихід (зарплата тощо)</label><input id="pinc" inputmode="decimal" value="${P.inc||''}" placeholder="0">
+  <div class="two" style="margin-top:12px"><div><small>Заплановано витрат</small><b>${f(tot)}</b></div><div><small>Залишок (прихід − витрати)</small><b class="${rest<0?'neg':'in'}">${f(rest)}</b></div></div>
+  <small style="margin-top:8px">Фактично отримано за місяць: ${f(got)}</small></div>
+ <div class="card row"><div><small>Не витрачено з лімітів</small><div class="big2 ${tot-sp<0?'neg':''}">${tot?f(tot-sp):'—'}</div><small>Витрачено ${f(sp)} із ${f(tot)}</small></div>${ring(p)}</div>
+ <div class="card"><h3>Ліміти витрат</h3>${ks.map((c,i)=>{const s=sumT('out',a0,a1,c),lim=P.lim[c]||0,q=lim?Math.round(s/lim*100):0;return `<div class="item"><div class="row"><label for="pl${i}" style="margin:0;color:var(--ink);font-size:1rem">${esc(c)}</label><input id="pl${i}" inputmode="decimal" style="width:110px" value="${lim||''}" placeholder="0"></div><small>Витрачено ${f(s)}${lim?' · залишок '+f(lim-s):''}</small>${lim?`<div class="bar"><i class="${q>=100?'b':q>=80?'w':''}" style="width:${Math.min(q,100)}%"></i></div>`:''}</div>`}).join('')}
+  <div class="item row"><b>Залишок</b><b class="${rest<0?'neg':'in'}">${f(rest)}</b></div>
+  <small>Залишок рахується сам: прихід мінус усі ліміти.</small><button class="btn" onclick="savePlan()">Зберегти план</button></div>`}
+function pmSet(v){if(/^\d{4}-\d{2}$/.test(v)){pmv=v;render()}}
+function pmShift(k){const d=new Date(+pmv.slice(0,4),+pmv.slice(5)-1+k,1);pmv=d.getFullYear()+'-'+p2(d.getMonth()+1);render()}
+function pmCopy(){const d=new Date(+pmv.slice(0,4),+pmv.slice(5)-2,1),src=S.plans[d.getFullYear()+'-'+p2(d.getMonth()+1)];if(!src){toast('У попередньому місяці плану немає');return}S.plans[pmv]=JSON.parse(JSON.stringify(src));save();render()}
+function savePlan(){const lim={};S.cats.out.forEach((c,i)=>{const v=num('pl'+i);if(v>0)lim[c]=v});S.plans[pmv]={inc:num('pinc'),lim};save();render();toast('План збережено')}
+
+const accOpts=()=>S.accs.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+const catOpts=t=>S.cats[t].map(c=>`<option>${esc(c)}</option>`).join('');
+function setType(t){otype=t;render()}
+function vOps(){const list=[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)).slice(0,60);
+ return `<div class="card"><div class="seg"><button class="${otype==='out'?'on':''}" onclick="setType('out')">Витрата</button><button class="${otype==='in'?'on':''}" onclick="setType('in')">Дохід</button></div>
+  <div class="two"><div><label for="oa">Сума</label><input id="oa" inputmode="decimal" placeholder="0"></div><div><label for="od">Дата</label><input id="od" type="date" value="${today()}"></div></div>
+  <div class="two"><div><label for="oc">Рахунок</label><select id="oc">${accOpts()}</select></div><div><label for="ot">Категорія</label><select id="ot">${catOpts(otype)}</select></div></div>
+  <label for="on">Примітка</label><input id="on"><button class="btn" onclick="addTx()">Додати</button></div>
+ <div class="card"><h3>Останні операції</h3>${list.map(t=>`<div class="item row"><div>${esc(t.cat)}<small>${fd(t.d)} · ${esc(A(t.a).name)}${t.note?' · '+esc(t.note):''}</small></div><div style="text-align:right"><span class="${t.t==='in'?'in':'out'}">${t.t==='in'?'+':'−'}${f(t.amt)}</span><br><button class="mini" onclick="delTx('${t.id}')">Видалити</button></div></div>`).join('')||'<div class="mute">Операцій ще немає.</div>'}</div>`}
+function addTx(){const amt=num('oa');if(amt<=0){toast('Введіть суму');return}
+ S.tx.push({id:uid(),d:val('od')||today(),t:otype,a:val('oc'),amt,cat:val('ot'),note:val('on').trim()});save();render()}
+function delTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;const g=t.p?S.tx.filter(x=>x.p===t.p):[t];
+ g.forEach(x=>{if(x.sv){const s=S.sav.find(y=>y.id===x.sv);if(s)s.saved=Math.max(0,s.saved+(x.t==='out'?-x.amt:x.amt))}if(x.loan){const l=S.loans.find(y=>y.id===x.loan);if(l&&!l.acc&&x.t==='out')l.left+=x.amt}
+  if(x.pk){const p=S.pl.find(y=>y.id===x.pk);if(p){p.done=0}else{S.paid=S.paid.filter(k=>k!==x.pk);delete S.pd[x.pk]}}});
+ const ids=g.map(x=>x.id);S.tx=S.tx.filter(x=>!ids.includes(x.id));save();render()}
+
+function vCal(){const y=+cm.slice(0,4),m=+cm.slice(5)-1,first=(new Date(y,m,1).getDay()+6)%7;
+ let cells=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(x=>`<b class="wd">${x}</b>`).join('')+'<i></i>'.repeat(first);
+ for(let d=1;d<=dim(y,m);d++){const ds=cm+'-'+p2(d),tx=S.tx.filter(x=>x.d===ds&&!x.tr);
+  cells+=`<button class="day ${ds===sel?'sel':''} ${ds===today()?'now':''}" onclick="sel='${ds}';render()">${d}<span>${tx.some(x=>x.t==='in')?'<u></u>':''}${tx.some(x=>x.t==='out')?'<u class="r"></u>':''}${plannedOn(ds).some(x=>!x.done)?'<u class="a"></u>':''}</span></button>`}
+ const title=new Date(y,m,1).toLocaleDateString('uk-UA',{month:'long',year:'numeric'}),dayTx=S.tx.filter(x=>x.d===sel&&!x.tr&&!x.pk),pl=plannedOn(sel);
+ const sg=x=>x.t==='in'?'+':'−';
+ return `<div class="card"><div class="row"><button class="mini" onclick="mv(-1)">‹</button><b>${title}</b><button class="mini" onclick="mv(1)">›</button></div><div class="grid" style="margin-top:10px">${cells}</div>
+  <small style="margin-top:8px">Зелений — доходи, червоний — витрати, жовтий — заплановано</small></div>
+ <div class="card"><h3>${fd(sel)}</h3>
+  ${dayTx.map(t=>`<div class="item row"><div>${esc(t.cat)}<small>${esc(A(t.a).name)}${t.note?' · '+esc(t.note):''}</small></div><span class="${t.t==='in'?'in':'out'}">${sg(t)}${f(t.amt)}</span></div>`).join('')}
+  ${pl.map(x=>x.done?`<div class="item row"><div><span class="in">✓</span> ${esc(x.cat)}${x.note?' · '+esc(x.note):''}<small>Сплачено за планом · підтверджено ${fd(x.cd||sel)} · ${esc(A(x.ca).name)}</small></div><span class="${x.t==='in'?'in':'out'}">${sg(x)}${f(x.amt)}</span></div>`:
+  `<div class="item"><div class="row"><div>${esc(x.cat)}${x.note?' · '+esc(x.note):''}<small>Заплановано</small></div><span class="${x.t==='in'?'in':'out'}">${sg(x)}${f(x.amt)}</span></div>
+   <div class="row" style="margin-top:8px"><select id="pa_${x.key}" style="flex:1">${S.accs.filter(a=>a.type!=='credit'||!x.loan).map(a=>`<option value="${a.id}" ${a.id===x.a?'selected':''}>${esc(a.name)}</option>`).join('')}</select><button class="mini p" onclick="confirmPay('${x.key}')">Підтвердити</button>${x.virt?'':`<button class="mini" onclick="delPlan('${x.key}')">✕</button>`}</div></div>`).join('')}
+  ${dayTx.length||pl.length?'':'<div class="mute">На цей день нічого немає.</div>'}</div>
+ <div class="card"><h3>Запланувати на ${fd(sel)}</h3><div class="two"><div><label for="pt">Тип</label><select id="pt" onchange="$('pc').innerHTML=catOpts(val('pt'))"><option value="out">Витрата</option><option value="in">Дохід</option></select></div><div><label for="pm">Сума</label><input id="pm" inputmode="decimal"></div></div>
+  <div class="two"><div><label for="pk">Рахунок</label><select id="pk">${accOpts()}</select></div><div><label for="pc">Категорія</label><select id="pc">${catOpts('out')}</select></div></div>
+  <label for="pq">Кредит (необов’язково)</label><select id="pq"><option value="">—</option>${loans().map(l=>`<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select>
+  <label for="pn">Примітка</label><input id="pn"><button class="btn" onclick="addPlan()">Запланувати</button></div>`}
+function mv(k){const d=new Date(+cm.slice(0,4),+cm.slice(5)-1+k,1);cm=d.getFullYear()+'-'+p2(d.getMonth()+1);sel=cm+'-01';render()}
+function addPlan(){const amt=num('pm');if(amt<=0){toast('Введіть суму');return}const q=val('pq');
+ S.pl.push({id:uid(),d:sel,t:val('pt'),amt,a:val('pk'),cat:q?'Кредити':val('pc'),note:val('pn').trim(),loan:q||undefined});save();render()}
+function delPlan(id){S.pl=S.pl.filter(x=>x.id!==id);save();render()}
+function confirmPay(key){const it=plannedOn(sel).find(x=>x.key===key&&!x.done);if(!it)return;const a=val('pa_'+key),g=uid();
+ S.tx.push({id:uid(),d:it.d,t:it.t,a,amt:it.amt,cat:it.cat,note:it.note,loan:it.loan,pk:key,p:g});
+ if(it.loan){const l=S.loans.find(x=>x.id===it.loan);if(l){if(l.acc){S.tx.push({id:uid(),d:it.d,t:'in',a:l.acc,amt:it.amt,cat:'Переказ',note:'Платіж',tr:1,p:g});if(l.n>0)l.n--}else l.left=Math.max(0,Math.round((l.left-it.amt)*100)/100)}}
+ if(it.virt){S.paid.push(key);S.pd[key]={cd:today(),a,amt:it.amt}}else{const p=S.pl.find(x=>x.id===key);p.done=1;p.cd=today();p.ca=a}
+ save();render();toast('Записано на '+fd(it.d))}
+
+function planFor(a,b){const o={};for(let d=new Date(a+'T00:00:00'),e=new Date(b+'T00:00:00');d<=e;d.setDate(d.getDate()+1)){const n=dim(d.getFullYear(),d.getMonth()),L=pm(ymd(d).slice(0,7)).lim;for(const c in L)o[c]=(o[c]||0)+L[c]/n}return o}
+function repHTML(r){
+ const tx=S.tx.filter(x=>x.d>=r.from&&x.d<=r.to&&!x.tr).sort((a,b)=>a.d.localeCompare(b.d));
+ const sum=t=>tx.filter(x=>x.t===t).reduce((s,x)=>s+x.amt,0),inc=sum('in'),out=sum('out'),cats={};
+ tx.filter(x=>x.t==='out').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amt);
+ const pf=planFor(r.from,r.to),pt=Object.values(pf).reduce((s,v)=>s+v,0),ps=Object.keys(pf).reduce((s,c)=>s+(cats[c]||0),0);
+ const keys=[...new Set([...Object.keys(cats),...Object.keys(pf)])].sort((a,b)=>(cats[b]||0)-(cats[a]||0));
+ const bar=(p,c)=>`<div style="height:8px;background:#eceef5;border-radius:4px"><div style="height:8px;width:${Math.max(0,Math.min(p,100))}%;background:${c};border-radius:4px"></div></div>`;
+ const box=(l,v,c)=>`<div style="flex:1;background:#f4f5fa;border-radius:12px;padding:10px 12px"><div style="color:#6c7391;font-size:11px">${l}</div><div style="font-weight:800;font-size:15px;color:${c||'#161a2b'}">${v}</div></div>`;
+ const td='style="padding:6px 4px;border-top:1px solid #e2e5f0"',mx=Math.max(inc,out,1),G='#14a36b',RD='#e5484d';
+ const nd=Math.round((new Date(r.to)-new Date(r.from))/864e5)+1,bk=[];
+ if(nd<=35){for(let i=0;i<nd;i++){const d=new Date(r.from+'T00:00:00');d.setDate(d.getDate()+i);const k=ymd(d);bk.push([k.slice(8),tx.filter(x=>x.d===k&&x.t==='in').reduce((s,x)=>s+x.amt,0),tx.filter(x=>x.d===k&&x.t==='out').reduce((s,x)=>s+x.amt,0)])}}
+ else{for(let d=new Date(r.from.slice(0,7)+'-01T00:00:00');ymd(d)<=r.to;d.setMonth(d.getMonth()+1)){const k=ymd(d).slice(0,7);bk.push([k.slice(5),tx.filter(x=>x.d.slice(0,7)===k&&x.t==='in').reduce((s,x)=>s+x.amt,0),tx.filter(x=>x.d.slice(0,7)===k&&x.t==='out').reduce((s,x)=>s+x.amt,0)])}}
+ const bm=Math.max(...bk.map(b=>Math.max(b[1],b[2])),1);
+ const h=t=>`<h3 style="margin:20px 0 8px;font-size:14px">${t}</h3>`;
+ return `<div style="font-family:Manrope,system-ui,sans-serif;color:#161a2b"><h2 style="margin:0 0 4px;font-size:24px;letter-spacing:-.02em">${KN[r.k]} рапорт</h2><div style="color:#6c7391;margin-bottom:16px">${fd(r.from)} — ${fd(r.to)}</div>
+ <div style="display:flex;gap:10px">${box('Доходи',f(inc),G)}${box('Витрати',f(out))}${box('Різниця',f(inc-out),inc-out<0?RD:'')}${pt>0?box('Залишок плану',f(pt-ps),pt-ps<0?RD:G):''}</div>
+ ${h('Доходи та витрати')}<div style="font-size:12px;display:grid;grid-template-columns:70px 1fr 90px;gap:6px 8px;align-items:center"><span>Доходи</span>${bar(inc/mx*100,G)}<b style="text-align:right">${f(inc)}</b><span>Витрати</span>${bar(out/mx*100,RD)}<b style="text-align:right">${f(out)}</b></div>
+ ${h('Динаміка ('+(nd<=35?'по днях':'по місяцях')+')')}<div style="display:flex;align-items:flex-end;gap:3px;height:100px">${bk.map(b=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><div style="display:flex;align-items:flex-end;gap:1px;width:100%;height:88px"><div style="flex:1;height:${b[1]/bm*100}%;background:${G};border-radius:2px"></div><div style="flex:1;height:${b[2]/bm*100}%;background:${RD};border-radius:2px"></div></div><div style="font-size:8px;color:#6c7391;margin-top:3px">${b[0]}</div></div>`).join('')}</div><div style="font-size:11px;color:#6c7391;margin-top:4px">Зелений — доходи, червоний — витрати</div>
+ ${h(pt>0?'План і факт за категоріями':'Витрати за категоріями')}<table style="width:100%;border-collapse:collapse;font-size:12px"><tr style="color:#6c7391"><td style="padding:4px">Категорія</td><td style="width:120px"></td><td align="right">План</td><td align="right">Факт</td><td align="right">Відхилення</td><td align="right">Залишок</td></tr>
+ ${keys.map(c=>{const p=pf[c]||0,v=cats[c]||0,dv=p?Math.round((v-p)/p*100):0;return `<tr><td ${td}>${esc(c)}</td><td ${td}>${bar(p?v/p*100:out?v/out*100:0,p?(v>p?RD:G):'#5b5bf5')}</td><td ${td} align="right">${p?f(p):'—'}</td><td ${td} align="right">${f(v)}</td><td ${td} align="right" style="color:${p&&v>p?RD:G}">${p?(dv>0?'+':'')+dv+'%':'—'}</td><td ${td} align="right" style="color:${p&&v>p?RD:'inherit'}">${p?f(p-v):'—'}</td></tr>`}).join('')||`<tr><td ${td}>Витрат немає</td></tr>`}
+ ${pt>0?`<tr style="font-weight:800"><td ${td}>Разом за планом</td><td ${td}></td><td ${td} align="right">${f(pt)}</td><td ${td} align="right">${f(ps)}</td><td ${td} align="right" style="color:${ps>pt?RD:G}">${(ps>pt?'+':'')+Math.round((ps-pt)/pt*100)}%</td><td ${td} align="right" style="color:${ps>pt?RD:G}">${f(pt-ps)}</td></tr>`:''}</table>
+ ${h('Операції')}<table style="width:100%;border-collapse:collapse;font-size:12px">${tx.slice(0,40).map(x=>`<tr><td ${td}>${fd(x.d)}</td><td ${td}>${esc(x.cat)}${x.note?' · '+esc(x.note):''}</td><td ${td}>${esc(A(x.a).name)}</td><td ${td} align="right">${x.t==='in'?'+':'−'}${f(x.amt)}</td></tr>`).join('')||`<tr><td ${td}>Операцій немає</td></tr>`}</table>${tx.length>40?`<div style="color:#6c7391;font-size:11px;margin-top:4px">…та ще ${tx.length-40}</div>`:''}
+ ${h('Стан на '+fd(today()))}<div style="font-size:13px">Загальний баланс: <b>${f(total())}</b> · Залишок за кредитами: <b>${f(debt())}</b></div></div>`}
+function vRep(){const rs=[...S.reps].sort((a,b)=>b.to.localeCompare(a.to)||b.id.localeCompare(a.id)),cur=S.reps.find(r=>r.id===openRep);
+ return `<div class="card"><h3>Створити рапорт</h3><div class="two"><div><label for="rf">Від</label><input id="rf" type="date" value="${today().slice(0,8)}01"></div><div><label for="rt">До</label><input id="rt" type="date" value="${today()}"></div></div><button class="btn" onclick="mkRep()">Створити</button></div>
+ <div class="card"><h3>Рапорти</h3>${rs.map(r=>`<div class="item"><div class="row"><div><b>${KN[r.k]}</b> ${r.read?'':'<i class="bd dot" style="position:static;display:inline-block;margin-left:6px;box-shadow:none"></i>'}<small>${fd(r.from)} — ${fd(r.to)}</small></div><div class="row" style="gap:6px"><button class="mini" onclick="openR('${r.id}')">Відкрити</button><button class="mini p" onclick="pdf('${r.id}')">PDF</button><button class="mini" onclick="pdf('${r.id}',1)">Надіслати</button></div></div></div>`).join('')||'<div class="mute">Перший автоматичний рапорт з’явиться після завершення тижня.</div>'}</div>
+ ${cur?`<div class="card paper">${repHTML(cur)}</div>`:''}`}
+function mkRep(){const a=val('rf'),b=val('rt');if(!a||!b||a>b){toast('Перевірте дати');return}const r={id:uid(),k:'custom',from:a,to:b,read:true};S.reps.push(r);openRep=r.id;save();render()}
+function openR(id){openRep=id;S.reps.find(x=>x.id===id).read=true;save();render()}
+async function pdf(id,share){const r=S.reps.find(x=>x.id===id);if(!window.jspdf||!window.html2canvas){toast('Бібліотека PDF не завантажилась');return}
+ toast('Формую PDF…');const h=document.createElement('div');h.style.cssText='position:fixed;left:-9999px;top:0;width:794px;padding:32px;background:#fff;color:#161a2b';h.innerHTML=repHTML(r);document.body.appendChild(h);
+ try{const c=await html2canvas(h,{scale:2,backgroundColor:'#fff'}),doc=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),ph=Math.floor(c.width*H/W);
+  for(let y=0,i=0;y<c.height;y+=ph,i++){const s=document.createElement('canvas');s.width=c.width;s.height=Math.min(ph,c.height-y);s.getContext('2d').drawImage(c,0,y,c.width,s.height,0,0,c.width,s.height);if(i)doc.addPage();doc.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,W,s.height*W/c.width)}
+  const blob=doc.output('blob'),name='raport_'+r.from+'_'+r.to+'.pdf';r.read=true;save();
+  if(share){try{const file=new File([blob],name,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});render();return}}catch(e){}
+   if(S.email)window.open('mailto:'+S.email+'?subject='+encodeURIComponent(KN[r.k]+' рапорт '+fd(r.from)+' — '+fd(r.to)));toast('Збережіть PDF і додайте його до листа')}
+  const d=window.claude&&await claude.use('downloads');
+  if(d){await d.save({filename:name,data:blob})}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+  render()}
+ catch(e){if(!e||e.code!=='declined')toast('Не вдалося зберегти файл')}finally{h.remove()}}
+
+function genReps(){const t=new Date();t.setHours(0,0,0,0);const y=t.getFullYear(),m=t.getMonth(),out=[],add=(k,a,b)=>out.push({k,from:ymd(a),to:ymd(b)});
+ const mon=new Date(t);mon.setDate(t.getDate()-(t.getDay()+6)%7);
+ add('week',new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7),new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-1));
+ const blk=Math.floor(Math.round((mon-new Date(2024,0,1))/864e5)/14)*14;
+ add('biweek',new Date(2024,0,1+blk-14),new Date(2024,0,blk));
+ add('month',new Date(y,m-1,1),new Date(y,m,0));
+ const q=Math.floor(m/3);add('quarter',new Date(y,(q-1)*3,1),new Date(y,q*3,0));
+ const h=Math.floor(m/6);add('half',new Date(y,(h-1)*6,1),new Date(y,h*6,0));
+ add('year',new Date(y-1,0,1),new Date(y-1,11,31));
+ let n=0;out.forEach(o=>{if(o.to>=S.since&&!S.reps.some(r=>r.k===o.k&&r.from===o.from)){S.reps.push({id:uid(),...o,read:false,auto:1});n++}});if(n)save()}
+
+function setTheme(v){S.theme=v;theme();save();render()}
+function vSet(){const tb=[['auto','Авто'],['light','Світла'],['dark','Темна']];
+ return `<div class="card"><label>Тема</label><div class="seg">${tb.map(([v,l])=>`<button class="${S.theme===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div>
+ <label for="scu">Валюта</label><select id="scu">${['zł','₴','₸','$','€'].map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select>
+ <label for="sem">Пошта для рапортів</label><input id="sem" type="email" value="${esc(S.email)}" placeholder="name@example.com">
+ <label for="sco">Категорії витрат (через кому)</label><input id="sco" value="${esc(S.cats.out.join(', '))}">
+ <label for="sci">Категорії доходів (через кому)</label><input id="sci" value="${esc(S.cats.in.join(', '))}"><button class="btn" onclick="saveSet()">Зберегти</button></div>
+ <div class="card"><small>Рапорти (тиждень, два тижні, місяць, квартал, півріччя, рік) формуються автоматично, коли ви відкриваєте програму після завершення періоду. На пошту вони самі не йдуть: кнопка «Надіслати» відкриває меню пристрою з готовим PDF.</small></div>`}
+function saveSet(){S.cur=val('scu');S.email=val('sem').trim();
+ const l=id=>val(id).split(',').map(x=>x.trim()).filter(Boolean),o=l('sco'),i=l('sci');if(o.length)S.cats.out=o;if(i.length)S.cats.in=i;save();go(prev)}
+
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+theme();genReps();render();sync();
+</script>
+</body>
+</html>
